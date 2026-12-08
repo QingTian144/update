@@ -1,78 +1,71 @@
 {
-  "versionCode": 101,
-  "versionName": "1.6.12",
-  "apkUrl": "https://qingtian144.github.io/update/update/%E6%83%85%E5%A4%A9_v1.6.12.apk?v=1796652800",
-  "apkSize": 7748475,
-  "apkMd5": "7202b003d70eead30b269703c57bb04e",
-  "note": "更新弹窗新增官网下载入口；官方域名上线。",
-  "force": false,
+  "versionCode": 102,
+  "versionName": "2.0.0",
+  "apkUrl": "https://qingtian144.github.io/update/update/%E6%83%85%E5%A4%A9_v2.0.0.apk?v=1796696163",
+  "apkSize": 7748947,
+  "apkMd5": "aac74e1d54f603e1362211beaa505239",
+  "note": "2.0.0 大版本上线：更新直达官网，悬浮音乐球与启动动画全面优化。",
+  "force": true,
   "minVersion": 0,
-  "stamp": "1796652800",
+  "stamp": "1796696163",
   "gitee": "https://gitee.com/qingtian9178/update/raw/main/update",
   "giteeRel": "https://gitee.com/qingtian9178/update/releases/download/assets",
-  "giteeApkUrl": "https://gitee.com/qingtian9178/update/releases/download/assets/%E6%83%85%E5%A4%A9_v1.6.12.apk",
+  "giteeApkUrl": "https://gitee.com/qingtian9178/update/releases/download/assets/%E6%83%85%E5%A4%A9_v2.0.0.apk",
   "panUrl": "https://1821654975.share.123pan.cn/123pan/i0Xfjv-zrWUd?pwd=9178#",
   "panPwd": "9178",
   "patches": [
     {
+      "from": 101,
+      "url": "https://qingtian144.github.io/update/update/patch-101-102.bin?v=1796696163",
+      "size": 3762218,
+      "md5": "e322a23ad0d5e2815c1fdc4f6e5f362f",
+      "fromMd5": "7202b003d70eead30b269703c57bb04e"
+    },
+    {
       "from": 90,
-      "url": "https://qingtian144.github.io/update/update/patch-90-101.bin?v=1796652800",
-      "size": 3761801,
-      "md5": "9b0c0e3eff2f4f8590c4938a1a297659",
+      "url": "https://qingtian144.github.io/update/update/patch-90-102.bin?v=1796696163",
+      "size": 3762494,
+      "md5": "43e09b2ccb1d8ea65c68990afbd97b68",
       "fromMd5": "395f332b303b692bcbb494e12e14beb7"
     },
     {
       "from": 89,
-      "url": "https://qingtian144.github.io/update/update/patch-89-101.bin?v=1796652800",
-      "size": 3759917,
-      "md5": "c6ddcf1fcfe0def0e92f7aa181c14f71",
+      "url": "https://qingtian144.github.io/update/update/patch-89-102.bin?v=1796696163",
+      "size": 3761180,
+      "md5": "f96337475712522cd314534abbbd1c19",
       "fromMd5": "5fbc272aed2fab62004bdc21860d2a13"
     },
     {
       "from": 88,
-      "url": "https://qingtian144.github.io/update/update/patch-88-101.bin?v=1796652800",
-      "size": 3776863,
-      "md5": "975cee0e74f7f9bd5a5bbea7a56dc4ef",
+      "url": "https://qingtian144.github.io/update/update/patch-88-102.bin?v=1796696163",
+      "size": 3777591,
+      "md5": "005dc1524d75dbe75d4308cb698846f1",
       "fromMd5": "12fcfd9aa861f1aec672e6e725417c8a"
     },
     {
       "from": 87,
-      "url": "https://qingtian144.github.io/update/update/patch-87-101.bin?v=1796652800",
-      "size": 3778501,
-      "md5": "db88c5ba549706a03e95b367cb25dd80",
+      "url": "https://qingtian144.github.io/update/update/patch-87-102.bin?v=1796696163",
+      "size": 3779307,
+      "md5": "3b60274baf16fe914d45fc7253d7005f",
       "fromMd5": "9cbbf7eacc0e6e1f9e409aec92057429"
     },
     {
       "from": 86,
-      "url": "https://qingtian144.github.io/update/update/patch-86-101.bin?v=1796652800",
-      "size": 3787928,
-      "md5": "7636bbf6bb15f21f24ac6e04e9d0a3eb",
+      "url": "https://qingtian144.github.io/update/update/patch-86-102.bin?v=1796696163",
+      "size": 3788281,
+      "md5": "e31026626f73974e62a0477fc0c03cab",
       "fromMd5": "f19dce3245a124008159e558f99c5562"
     },
     {
       "from": 85,
-      "url": "https://qingtian144.github.io/update/update/patch-85-101.bin?v=1796652800",
-      "size": 3787927,
-      "md5": "4aa5725c331607ae3c78f3ebca161027",
+      "url": "https://qingtian144.github.io/update/update/patch-85-102.bin?v=1796696163",
+      "size": 3788275,
+      "md5": "1873358dafcb8eba48d562315b023eaa",
       "fromMd5": "b9addb23e5d9a7f1cc5ce243c6144dbe"
-    },
-    {
-      "from": 84,
-      "url": "https://qingtian144.github.io/update/update/patch-84-101.bin?v=1796652800",
-      "size": 3787925,
-      "md5": "71ad9d3b6c67f0f6b2485ebdf523b712",
-      "fromMd5": "baff1e7ffd27187b8c1fae326a34f092"
-    },
-    {
-      "from": 83,
-      "url": "https://qingtian144.github.io/update/update/patch-83-101.bin?v=1796652800",
-      "size": 3803889,
-      "md5": "22aab9b928227415cc6f02e24f2917f8",
-      "fromMd5": "d9b1cadbb80c7ba555a8680797bd11ba"
     }
   ],
-  "patchUrl": "https://qingtian144.github.io/update/update/patch-90-101.bin?v=1796652800",
-  "patchSize": 3761801,
-  "patchFrom": 90,
-  "patchFromMd5": "395f332b303b692bcbb494e12e14beb7"
+  "patchUrl": "https://qingtian144.github.io/update/update/patch-101-102.bin?v=1796696163",
+  "patchSize": 3762218,
+  "patchFrom": 101,
+  "patchFromMd5": "7202b003d70eead30b269703c57bb04e"
 }
