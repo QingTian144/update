@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#060A11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>情天音乐球 · 免费听歌</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root { --cyan:#7DF9FF; --violet:#C9A7FF; --pink:#FF7AD9; --green:#5CFFB1;
+          --red:#FF6B81; --amber:#FFD479; --txt:#EAF6FF; --gray:#A9C4D8; --dim:#5E7A8E; }
+  html,body { height:100%; }
+  body {
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(135deg,#0B1633 0%,#0A0A1F 55%,#160C2B 100%);
+    color:var(--txt); overflow:hidden;
+    padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom);
+    user-select:none; -webkit-user-select:none;
+  }
+  #app { display:flex; flex-direction:column; height:100%; max-width:520px; margin:0 auto; }
+
+  /* 顶部 */
+  header { padding:18px 18px 10px; }
+  header h1 { font-size:24px; color:var(--cyan); letter-spacing:1px; }
+  header .sub { font-size:12px; color:var(--gray); margin-top:4px; }
+  .tools { display:flex; gap:8px; margin-top:12px; }
+  .tools button {
+    flex:1; background:rgba(125,249,255,.10); border:1px solid rgba(125,249,255,.35);
+    color:var(--cyan); border-radius:14px; padding:10px 4px; font-size:13px; font-weight:600;
+  }
+  .tools button.off { color:var(--gray); border-color:rgba(94,155,179,.4); background:rgba(30,46,68,.5); }
+
+  /* 搜索 */
+  .search { display:flex; align-items:center; gap:8px; margin:4px 18px 8px;
+    background:rgba(28,40,60,.7); border-radius:22px; padding:10px 14px; }
+  .search input { flex:1; background:none; border:none; outline:none; color:var(--txt);
+    font-size:14px; }
+  .search input::placeholder { color:var(--dim); }
+  .search svg { width:16px; height:16px; stroke:var(--gray); flex:none; }
+
+  /* 列表 */
+  #list { flex:1; overflow-y:auto; padding:6px 14px 10px; -webkit-overflow-scrolling:touch; }
+  .row { display:flex; align-items:center; gap:12px; background:rgba(16,26,44,.55);
+    border:1px solid rgba(94,155,179,.22); border-radius:16px; padding:10px 12px;
+    margin-bottom:9px; }
+  .row.playing { border-color:rgba(125,249,255,.7); background:rgba(20,38,58,.75); }
+  .cover { width:48px; height:48px; border-radius:12px; flex:none; display:flex;
+    align-items:center; justify-content:center; font-weight:800; font-size:20px; color:#fff; }
+  .meta { flex:1; min-width:0; }
+  .meta .name { font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; }
+  .row.playing .meta .name { color:var(--cyan); }
+  .meta .singer { font-size:12px; color:var(--gray); margin-top:3px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  .eq { display:flex; align-items:flex-end; gap:2px; height:16px; flex:none; }
+  .eq i { width:3px; background:var(--cyan); border-radius:2px; animation:eq .8s ease-in-out infinite; }
+  .eq i:nth-child(2){ animation-delay:.15s } .eq i:nth-child(3){ animation-delay:.3s }
+  .eq i:nth-child(4){ animation-delay:.45s }
+  @keyframes eq { 0%,100%{height:4px} 50%{height:16px} }
+  .paused .eq i { animation-play-state:paused; height:5px; }
+
+  /* 播放条 */
+  #bar { background:rgba(20,32,52,.92); border-top:1px solid rgba(125,249,255,.3);
+    padding:10px 16px 12px; }
+  #bar .top { display:flex; align-items:center; gap:10px; }
+  #np-name { flex:1; font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; }
+  #np-mode { font-size:11px; color:var(--cyan); flex:none; }
+  .ctrl { width:46px; height:46px; border-radius:50%; border:none; font-size:17px;
+    flex:none; display:flex; align-items:center; justify-content:center;
+    background:var(--cyan); color:#03141B; font-weight:800; }
+  .ctrl.side { width:40px; height:40px; background:rgba(125,249,255,.14);
+    color:var(--cyan); border:1px solid rgba(125,249,255,.4); }
+  input[type=range] { width:100%; margin:10px 0 2px; -webkit-appearance:none; height:4px;
+    border-radius:2px; background:rgba(125,249,255,.25); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px;
+    border-radius:50%; background:var(--cyan); }
+  .times { display:flex; justify-content:space-between; font-size:10px; color:var(--dim); }
+  #status { font-size:11px; color:var(--dim); margin-top:4px; min-height:14px; }
+
+  /* 弹窗 */
+  #mask { position:fixed; inset:0; background:rgba(3,7,13,.72); display:none;
+    align-items:flex-end; justify-content:center; z-index:9; }
+  #mask.show { display:flex; }
+  #sheet { width:100%; max-width:520px; background:#0E1A2E; border-radius:22px 22px 0 0;
+    border-top:1.5px solid var(--cyan); padding:20px 20px calc(20px + env(safe-area-inset-bottom)); }
+  #sheet h3 { font-size:18px; }
+  #sheet .hint { font-size:12px; color:var(--gray); margin:4px 0 12px; }
+  .chips { display:flex; gap:8px; margin-bottom:12px; }
+  .chips span { flex:1; text-align:center; padding:9px 0; border-radius:14px; font-size:13px;
+    background:rgba(30,46,68,.6); border:1px solid rgba(94,155,179,.4); color:var(--cyan); }
+  .chips span.on { background:var(--cyan); color:#03141B; font-weight:700; border:none; }
+  #fb-text { width:100%; height:96px; background:rgba(24,38,58,.8); border:none;
+    border-radius:14px; color:var(--txt); font-size:14px; padding:12px; resize:none; outline:none; }
+  #fb-name { width:100%; background:rgba(24,38,58,.8); border:none; border-radius:14px;
+    color:var(--txt); font-size:13px; padding:10px 12px; margin-top:10px; outline:none; display:none; }
+  label.chk { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--gray); margin-top:10px; }
+  .btns { display:flex; gap:10px; margin-top:14px; }
+  .btns button { flex:1; padding:12px 0; border-radius:16px; font-size:14px; font-weight:700;
+    border:none; }
+  #fb-cancel { background:rgba(30,46,68,.7); color:var(--gray); }
+  #fb-send { background:var(--cyan); color:#03141B; }
+
+  #toast { position:fixed; left:50%; bottom:130px; transform:translateX(-50%);
+    background:rgba(14,26,46,.95); border:1px solid rgba(125,249,255,.5); color:var(--txt);
+    font-size:13px; padding:10px 18px; border-radius:20px; opacity:0; transition:.25s;
+    pointer-events:none; z-index:99; max-width:80vw; text-align:center; }
+  #toast.show { opacity:1; }
+  #ios-hint { display:none; font-size:11px; color:var(--gray); text-align:center;
+    padding:0 16px 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>情天音乐球</h1>
+    <div class="sub" id="sub">加载歌单中… · 完全免费 · 无需会员</div>
+    <div class="tools">
+      <button id="btn-mode">🔀 随机播放</button>
+      <button id="btn-fb">✉ 反馈求歌</button>
+      <button id="btn-apk">🤖 安卓版</button>
+    </div>
+  </header>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="kw" placeholder="搜索歌曲、歌手" type="search">
+  </div>
+  <div id="list"><div class="row"><div class="meta"><div class="name">正在加载云端歌单…</div></div></div></div>
+  <div id="ios-hint">iPhone：Safari 底部「分享」→「添加到主屏幕」，即可像 App 一样全屏使用</div>
+  <div id="bar">
+    <div class="top">
+      <button class="ctrl side" id="prev">⏮</button>
+      <div style="flex:1;min-width:0">
+        <div class="top">
+          <div id="np-name">点一首歌开始听</div>
+          <div id="np-mode"></div>
+        </div>
+        <input id="seek" type="range" min="0" max="1000" value="0">
+        <div class="times"><span id="t-cur">0:00</span><span id="t-total">0:00</span></div>
+      </div>
+      <button class="ctrl" id="play">▶</button>
+      <button class="ctrl side" id="next">⏭</button>
+    </div>
+    <div id="status">在线播放 · 边下边播</div>
+  </div>
+</div>
+
+<div id="mask">
+  <div id="sheet">
+    <h3>反馈 / 求歌</h3>
+    <div class="hint">想加什么歌？写好点发送，会调起邮件发给作者，下一版更新就安排～</div>
+    <div class="chips">
+      <span class="on" data-t="求歌">求歌</span><span data-t="建议">建议</span><span data-t="其他">其他</span>
+    </div>
+    <textarea id="fb-text" placeholder="想加的歌名 / 你的建议…"></textarea>
+    <input id="fb-name" placeholder="你的昵称（选填，不填则匿名）">
+    <label class="chk"><input type="checkbox" id="fb-chk"> 填写我的姓名</label>
+    <div class="btns">
+      <button id="fb-cancel">取消</button>
+      <button id="fb-send">发送</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var EMAIL = "huo642419442@126.com";
+var MUSIC_V = "?v=7";                     // 与 App 的 CACHE_TAG 保持一致
+var SONGS_URLS = [
+  "../assets/music/songs.json",
+  "https://gcore.jsdelivr.net/gh/QingTian144/update@main/update/assets/music/songs.json",
+  "https://fastly.jsdelivr.net/gh/QingTian144/update@main/update/assets/music/songs.json"
+];
+var SONGS = [], shown = [];
+var audio = new Audio();
+audio.preload = "none";
+var cur = -1, mode = localStorage.getItem("qt_mode") || "shuffle";
+var queue = [], qpos = 0, lastIdx = -1;
+var $ = function(id){ return document.getElementById(id); };
+var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+if (isIOS) $("ios-hint").style.display = "block";
+
+function toast(msg, ms){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, ms || 1800);
+}
+function fmt(s){
+  if (!isFinite(s) || s < 0) s = 0;
+  var m = Math.floor(s/60), ss = Math.floor(s%60);
+  return m + ":" + (ss < 10 ? "0" : "") + ss;
+}
+function musicUrl(file){ return "../assets/music/" + file + MUSIC_V; }
+
+function fisherShuffle(n, avoid){
+  var a = []; for (var i=0;i<n;i++) a.push(i);
+  for (var i=n-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  if (n > 1 && avoid >= 0 && a[0] === avoid){ var k = 1 + Math.floor(Math.random()*(n-1)); var t=a[0]; a[0]=a[k]; a[k]=t; }
+  return a;
+}
+function rebuildQueue(avoid){
+  queue = fisherShuffle(SONGS.length, avoid); qpos = 0;
+}
+function nextIndexByMode(fromUserPick){
+  if (mode === "order") return (cur + 1) % Math.max(1, SONGS.length);
+  if (queue.length !== SONGS.length || qpos >= queue.length){
+    lastIdx = cur; rebuildQueue(lastIdx);
+  }
+  var idx = queue[qpos++];
+  if (qpos >= queue.length){ lastIdx = idx; rebuildQueue(lastIdx); }
+  return idx;
+}
+function prevIndexByMode(){
+  if (mode === "order") return (cur - 1 + SONGS.length) % Math.max(1, SONGS.length);
+  if (qpos >= 2) { qpos -= 2; return queue[qpos++]; }
+  return nextIndexByMode();
+}
+
+/* ---------- 歌单 ---------- */
+function renderList(){
+  var kw = ($("kw").value || "").trim().toLowerCase();
+  shown = SONGS.filter(function(s){
+    if (!kw) return true;
+    return (s.name + " " + s.singer).toLowerCase().indexOf(kw) >= 0;
+  });
+  $("sub").textContent = "共 " + SONGS.length + " 首 · 全部免费" +
+    (kw ? " · 命中 " + shown.length + " 首" : "");
+  var html = "";
+  var colors = [
+    ["#6FE8FF","#3A7BD5"],["#C9A7FF","#7C4DFF"],["#FF8AD4","#FF5B8A"],
+    ["#FFD479","#FF8A3D"],["#5CFFB1","#1FB6A6"],["#7DF9FF","#4D8BFF"]
+  ];
+  for (var i=0;i<shown.length;i++){
+    var s = shown[i], gi = SONGS.indexOf(s);
+    var c = colors[gi % colors.length];
+    var playing = gi === cur;
+    html += '<div class="row' + (playing ? ' playing' : '') + (playing && audio.paused ? ' paused' : '') +
+      '" data-i="' + gi + '">' +
+      '<div class="cover" style="background:linear-gradient(160deg,' + c[0] + ',' + c[1] + ')">' +
+      (s.name || "?").charAt(0) + '</div>' +
+      '<div class="meta"><div class="name">' + (playing ? "♪ " : "") + esc(s.name) + '</div>' +
+      '<div class="singer">' + esc(s.singer || "未知歌手") + '</div></div>' +
+      (playing ? '<div class="eq"><i></i><i></i><i></i><i></i></div>' : '') +
+      '</div>';
+  }
+  $("list").innerHTML = html || '<div class="row"><div class="meta"><div class="name">没有匹配的歌曲</div></div></div>';
+  Array.prototype.forEach.call($("list").children, function(el){
+    el.addEventListener("click", function(){
+      playAt(parseInt(el.getAttribute("data-i"), 10));
+    });
+  });
+}
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+  });
+}
+
+/* ---------- 播放 ---------- */
+function playAt(i){
+  if (i < 0 || i >= SONGS.length) return;
+  cur = i;
+  var s = SONGS[i];
+  audio.src = musicUrl(s.file);
+  audio.play().catch(function(){});
+  $("np-name").textContent = "♪ " + s.name + " - " + s.singer;
+  $("play").textContent = "❚❚";
+  $("status").textContent = "在线播放 · 边下边播";
+  localStorage.setItem("qt_last", String(i));
+  renderList();
+}
+function togglePlay(){
+  if (cur < 0){
+    if (SONGS.length) playAt(nextIndexByMode());
+    return;
+  }
+  if (audio.paused){ audio.play().catch(function(){}); $("play").textContent = "❚❚"; }
+  else { audio.pause(); $("play").textContent = "▶"; }
+  renderList();
+}
+function setMode(m){
+  mode = m; localStorage.setItem("qt_mode", m);
+  if (m === "shuffle") rebuildQueue(cur);
+  var b = $("btn-mode");
+  b.textContent = m === "shuffle" ? "🔀 随机播放" : "➡ 顺序播放";
+  b.classList.toggle("off", m !== "shuffle");
+  $("np-mode").textContent = m === "shuffle" ? "随机" : "顺序";
+}
+
+/* ---------- 音频事件 ---------- */
+audio.addEventListener("timeupdate", function(){
+  if (audio.duration > 0){
+    $("seek").value = Math.round(audio.currentTime / audio.duration * 1000);
+    $("t-cur").textContent = fmt(audio.currentTime);
+    $("t-total").textContent = fmt(audio.duration);
+  }
+});
+audio.addEventListener("ended", function(){
+  if (SONGS.length) playAt(nextIndexByMode());
+});
+audio.addEventListener("waiting", function(){ $("status").textContent = "缓冲中…"; });
+audio.addEventListener("playing", function(){ $("status").textContent = "在线播放 · 边下边播"; });
+audio.addEventListener("error", function(){
+  if (!audio.src) return;
+  $("status").textContent = "播放失败，请检查网络后重试";
+  toast("播放失败，换个网络试试");
+});
+$("seek").addEventListener("input", function(){
+  if (audio.duration > 0) audio.currentTime = this.value / 1000 * audio.duration;
+});
+
+/* ---------- 控件 ---------- */
+$("play").addEventListener("click", togglePlay);
+$("next").addEventListener("click", function(){ if (SONGS.length) playAt(nextIndexByMode()); });
+$("prev").addEventListener("click", function(){ if (SONGS.length) playAt(prevIndexByMode()); });
+$("btn-mode").addEventListener("click", function(){
+  setMode(mode === "shuffle" ? "order" : "shuffle");
+  toast(mode === "shuffle" ? "已切换：随机播放（一轮内不重歌）" : "已切换：顺序播放");
+});
+$("kw").addEventListener("input", renderList);
+
+/* ---------- 反馈（邮件直发通道） ---------- */
+var fbType = "求歌";
+$("btn-fb").addEventListener("click", function(){ $("mask").classList.add("show"); });
+$("fb-cancel").addEventListener("click", function(){ $("mask").classList.remove("show"); });
+$("mask").addEventListener("click", function(e){
+  if (e.target === $("mask")) $("mask").classList.remove("show");
+});
+Array.prototype.forEach.call(document.querySelectorAll(".chips span"), function(el){
+  el.addEventListener("click", function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".chips span"), function(x){ x.classList.remove("on"); });
+    el.classList.add("on"); fbType = el.getAttribute("data-t");
+  });
+});
+$("fb-chk").addEventListener("change", function(){
+  $("fb-name").style.display = this.checked ? "block" : "none";
+});
+$("fb-send").addEventListener("click", function(){
+  var text = ($("fb-text").value || "").trim();
+  if (!text){ toast("请输入内容"); return; }
+  var name = ($("fb-name").value || "").trim();
+  var body = text + "\n\n——\n反馈人：" + (name || "（匿名）") +
+    "\n类型：" + fbType + "\n来源：网页版";
+  var url = "mailto:" + EMAIL + "?subject=" +
+    encodeURIComponent("【情天音乐球·网页版】" + fbType) +
+    "&body=" + encodeURIComponent(body);
+  window.location.href = url;
+  $("mask").classList.remove("show");
+  toast("正在调起邮件 App，发送后等作者更新就能听到啦");
+});
+
+/* ---------- 安卓版下载（动态取最新版本） ---------- */
+$("btn-apk").addEventListener("click", function(){
+  toast("正在获取最新安卓版…");
+  fetch("../musicball_version.json?_t=" + Date.now())
+    .then(function(r){ return r.json(); })
+    .then(function(v){
+      if (v && v.apkUrl) window.location.href = v.apkUrl;
+      else throw 0;
+    })
+    .catch(function(){ toast("获取失败，稍后再试"); });
+});
+
+/* ---------- 启动 ---------- */
+function loadSongs(urls){
+  if (!urls.length){
+    $("sub").textContent = "歌单加载失败 · 请检查网络后刷新";
+    return;
+  }
+  fetch(urls[0] + (urls[0].indexOf("?") >= 0 ? "&" : "?") + "_t=" + Date.now())
+    .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    .then(function(arr){
+      SONGS = arr.filter(function(s){ return s && s.file; });
+      rebuildQueue(-1);
+      var last = parseInt(localStorage.getItem("qt_last") || "-1", 10);
+      if (last >= 0 && last < SONGS.length){
+        cur = last;
+        $("np-name").textContent = "上次听到：" + SONGS[cur].name;
+      }
+      renderList();
+      toast("已同步云端歌单（" + SONGS.length + " 首）");
+    })
+    .catch(function(){ loadSongs(urls.slice(1)); });
+}
+setMode(mode);
+loadSongs(SONGS_URLS);
+})();
+</script>
+</body>
+</html>
